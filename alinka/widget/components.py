@@ -438,16 +438,17 @@ class SelectProvinceDistrictGroup(ValidationMixin, QFrame):
 
 
 class ConfirmationModal(QMessageBox):
-    def __init__(self, parent: QWidget, title: str, message: str):
+    def __init__(self, parent: QWidget, title: str, message: str, *, yes_text: str = "Tak", no_text: str = "Nie"):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setText(message)
         self.setIcon(QMessageBox.Icon.Question)
 
-        self.yes_button = self.addButton("Tak", QMessageBox.ButtonRole.YesRole)
-        self.no_button = self.addButton("Nie", QMessageBox.ButtonRole.NoRole)
+        self.yes_button = self.addButton(yes_text, QMessageBox.ButtonRole.YesRole)
+        self.no_button = self.addButton(no_text, QMessageBox.ButtonRole.NoRole)
 
         self.setDefaultButton(self.no_button)
+        self.setEscapeButton(self.no_button)
 
     def confirm(self) -> bool:
         self.exec()

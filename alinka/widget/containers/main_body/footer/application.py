@@ -17,16 +17,18 @@ class ApplicationFooterContainer(QFrame):
         layout.setContentsMargins(16, 12, 16, 12)
         layout.setSpacing(12)
 
-        self.cancel_btn = QPushButton("Anuluj", self)
+        self.cancel_btn = QPushButton("Wyjdź z formularza", self)
         self.cancel_btn.clicked.connect(self.cancel_application)
-
-        layout.addStretch()
 
         self.save_and_export_btn = QPushButton("Zapisz i eksportuj", self)
         self.save_and_export_btn.clicked.connect(self.print_documents)
         self.save_and_export_btn.setFixedWidth(200)
 
+        self.clear_application_btn = QPushButton("Wyczyść formularz", self)
+        self.clear_application_btn.clicked.connect(self.clear_application)
+        layout.addWidget(self.clear_application_btn)
         layout.addWidget(self.cancel_btn)
+        layout.addStretch()
         layout.addWidget(self.save_and_export_btn)
 
         self.setVisible(visible)
@@ -84,10 +86,23 @@ class ApplicationFooterContainer(QFrame):
     def cancel_application(self) -> None:
         if not ConfirmationModal(
             self,
-            "Potwierdzenie anulowania",
-            "Czy na pewno chcesz anulować tworzenie dokumentu?\n\nWszystkie wprowadzone dane zostaną utracone.",
+            "Wyjść z formularza?",
+            "Wrócisz do listy dokumentów. Niezapisane dane zostaną utracone.",
+            yes_text="Wyjdź z formularza",
+            no_text="Zostań w formularzu",
         ).confirm():
             return
 
         self.content_container.main_body_container.header_container.set_info_message("Tworzenie dokumentu anulowane")
         self.redirect_to_browser()
+
+    def clear_application(self) -> None:
+        if not ConfirmationModal(
+            self,
+            "Wyczyścić formularz?",
+            "Utracisz niezapisane dane ze wszystkich zakładek.",
+            yes_text="Wyczyść formularz",
+            no_text="Zostań w formularzu",
+        ).confirm():
+            return
+        self.content_container.application_container.reset_form()
