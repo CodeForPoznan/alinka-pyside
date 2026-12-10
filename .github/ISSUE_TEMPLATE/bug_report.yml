@@ -1,13 +1,12 @@
-name: Bug report
+name: Zgłoś błąd
 description: Coś nie działa jak powinno — regresja lub błędne zachowanie
-title: ""
 labels: ["bug"]
 body:
   - type: textarea
     id: repro
     attributes:
       label: Kroki reprodukcji
-      description: Jak możemy odtworzyć ten błąd krok po kroku?
+      description: Opisz, jak doszło do błędu. Jeśli nie udało się go powtórzyć, napisz o tym.
       placeholder: |
         1. Otwórz aplikację
         2. Przejdź do...
@@ -40,12 +39,12 @@ body:
         - OS: Windows 11 / Ubuntu 22.04 / macOS 14
         - Wersja Alinki: x.x.x
     validations:
-      required: true
+      required: false
 
   - type: textarea
     id: extras
     attributes:
       label: Zrzuty ekranu / logi
-      description: Opcjonalnie — screenshot, nagranie lub fragment logu z konsoli.
+      description: Przed dodaniem zrzutu, nagrania lub logu usuń z niego dane osobowe, zwłaszcza dane dzieci i rodzin.
     validations:
       required: false

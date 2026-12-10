@@ -1,55 +1,32 @@
-name: Porównanie szablonu dokumentu
-description: Aktualizacja szablonu DOCX do nowego wzorca MEN — użyj gdy wychodzi nowe rozporządzenie
-title: "Porównanie istniejącego szablonu \"[NAZWA]\" do nowego wzorca"
+name: Zaktualizuj wzór dokumentu MEN
+description: Dostosowanie dokumentu generowanego w Alince do oficjalnego wzoru MEN
+title: "Aktualizacja wzoru MEN: [nazwa dokumentu]"
 labels: ["discovery", "templates"]
 body:
-  - type: markdown
+  - type: input
+    id: document
     attributes:
-      value: |
-        Użyj tego szablonu gdy Ministerstwo Edukacji wydało nowe rozporządzenie i trzeba zaktualizować istniejący szablon DOCX generowany przez Alinkę.
-
-  - type: textarea
-    id: legal_context
-    attributes:
-      label: Kontekst prawny
-      description: Rozporządzenie, numer Dz.U., załącznik którego dotyczy zadanie.
-      placeholder: |
-        Rozporządzenie MEN z dnia [DATA] (Dz. U. z [ROK] r. poz. [NR])
-        Załącznik nr [X] — [NAZWA DOKUMENTU]
+      label: Nazwa dokumentu
+      placeholder: Np. orzeczenie o potrzebie zajęć rewalidacyjno-wychowawczych
     validations:
       required: true
 
-  - type: input
-    id: wzorzec_url
+  - type: textarea
+    id: source
     attributes:
-      label: Link do nowego wzorca
-      description: Bezpośredni link do PDF lub strony z rozporządzeniem.
-      placeholder: "https://..."
+      label: Oficjalny wzór MEN
+      description: Wklej link do wzoru lub dołącz plik z oficjalnym wzorem. Wskaż numer załącznika do rozporządzenia.
     validations:
-      required: false
+      required: true
 
   - type: textarea
     id: changes
     attributes:
-      label: Zakres zmian względem poprzedniego wzorca
-      description: Co się zmieniło? Pogrupuj na zmiany tekstowe i strukturalne.
-      placeholder: |
-        Zmiany tekstowe (zaktualizowane podstawy prawne, brzmienie pól, itp.):
-        - ...
-
-        Zmiany strukturalne (nowe sekcje, zmieniony układ, usunięte pola, itp.):
-        - ...
+      label: Zauważone różnice
+      description: Jeśli już widzisz różnice, opisz zmiany w treści lub układzie dokumentu.
     validations:
-      required: true
+      required: false
 
-  - type: textarea
-    id: dod
+  - type: markdown
     attributes:
-      label: Definition of Done
-      description: Kiedy zadanie można uznać za skończone?
-      placeholder: |
-        - [ ] Szablon Jinja2 zaktualizowany zgodnie z nowym wzorcem
-        - [ ] Wygenerowany dokument porównany ręcznie z wzorcem MEN (wizualnie i treściowo)
-        - [ ] Testy generowania dokumentu przechodzą
-    validations:
-      required: true
+      value: Po aktualizacji porównamy wygenerowany DOCX z oficjalnym wzorem pod względem treści i układu.
