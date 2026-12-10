@@ -80,14 +80,7 @@ class ContentContainer(ValidationMixin, QFrame):
 
     def showEvent(self, event):
         self.validate_basic_settings()
-        self.validate_application()
         return super().showEvent(event)
-
-    def validate_application(self):
-        if self.application_container.isVisible():
-            # This will trigger validation and red tab highlighting if invalid
-            return self.application_container.validate()
-        return True
 
     def show_settings_container(self):
         header_container = self.main_body_container.header_container
@@ -123,3 +116,10 @@ class ContentContainer(ValidationMixin, QFrame):
         self.application_container.setVisible(False)
         self.browser_container.setVisible(True)
         header_container.set_breadcrumb("Wyszukaj dokument")
+
+    def validate_application(self) -> bool:
+        if hasattr(self.application_container, "validate"):
+            return self.application_container.validate()
+        elif hasattr(self.application_container, "is_valid"):
+            return self.application_container.is_valid
+        return True
