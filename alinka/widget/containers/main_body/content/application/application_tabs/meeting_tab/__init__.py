@@ -3,7 +3,6 @@ from PySide6.QtGui import QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import (
     QDialog,
     QFrame,
-    QGroupBox,
     QHBoxLayout,
     QLabel,
     QListView,
@@ -24,11 +23,59 @@ from alinka.widget.components import (
     ConfirmationModal,
     LabeledComboBoxComponent,
     LabeledDateComponent,
-    LabeledInputComponent,
+    LabeledTimeComponent,
     ValidationMixin,
 )
 
 from .member_dialog import MemberDialog
+
+MEMBER_LIST_VIEW_STYLESHEET = """
+    QListView {
+        outline: none;
+        background-color: white;
+    }
+    QListView[validationState="valid"] {
+        border: 2px solid #10b981;
+    }
+    QListView[validationState="invalid"] {
+        border: 2px solid #ef4444;
+    }
+    QListView::item {
+        padding: 8px;
+        padding-left: 12px;
+        border-bottom: 1px solid #e2e8f0;
+        min-height: 28px;
+    }
+    QListView::item {
+        background-color: white;
+    }
+    QListView::item:alternate {
+        background-color: #f9fafb;
+    }
+    QListView::item:hover {
+        background-color: #f3f4f6;
+    }
+    QListView::indicator {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #64748b;
+        border-radius: 3px;
+        background-color: white;
+        margin-right: 8px;
+    }
+    QListView::indicator:hover {
+        border: 2px solid #10b981;
+        background-color: white;
+    }
+    QListView::indicator:checked {
+        background-color: white;
+        border: 2px solid #10b981;
+    }
+    QListView::indicator:checked:hover {
+        background-color: white;
+        border: 2px solid #059669;
+    }
+"""
 
 
 class MeetingDatetimeFrame(ValidationMixin, QFrame):
@@ -37,12 +84,12 @@ class MeetingDatetimeFrame(ValidationMixin, QFrame):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(8)
-        layout.setAlignment(Qt.AlignTop)
+        layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         self.meeting_date = LabeledDateComponent("Data zespołu", self, required=True)
         self.meeting_date.date_input.setDate(QDate.currentDate())
-        self.meeting_time = LabeledInputComponent("Godzina zespołu", self, required=True)
-        self.meeting_time.line_edit.setPlaceholderText("np. 10:00")
+
+        self.meeting_time = LabeledTimeComponent("Godzina zespołu", self, required=True)
 
         layout.addWidget(self.meeting_date, 1)
         layout.addWidget(self.meeting_time, 1)
@@ -74,7 +121,7 @@ class HandleMemberFrame(ValidationMixin, QFrame):
     def __init__(self, parent: QWidget):
         super().__init__(parent)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(10, 8, 10, 8)
+        layout.setContentsMargins(0, 8, 0, 8)
         layout.setSpacing(8)
 
         self.show_new_member_inputs_btn = QPushButton("Dodaj", self)
@@ -153,17 +200,22 @@ class HandleMemberFrame(ValidationMixin, QFrame):
         return get_meeting_member_by_id(selected_members_id[0])
 
 
-class MeetingMemberGroup(ValidationMixin, QGroupBox):
+class MeetingMemberGroup(ValidationMixin, QFrame):
     # signal emitted when the selection changes
     # it should result in updating the meeting leader combobox
     selection_changed = Signal()
 
     def __init__(self, title: str, parent: QWidget):
-        super().__init__(title=title, parent=parent)
+        super().__init__(parent=parent)
+        self._validation_requested = False
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignTop)
-        layout.setContentsMargins(10, 5, 10, 5)
-        layout.setSpacing(5)
+        layout.setContentsMargins(12, 8, 12, 8)
+        layout.setSpacing(8)
+
+        title_label = QLabel(text=title, parent=self)
+        title_label.setStyleSheet("font-weight: 600; color: #000000; font-size: 13px;")
+        layout.addWidget(title_label)
 
         self.model = QStandardItemModel()
         self.model.itemChanged.connect(self.item_changed)
@@ -182,49 +234,7 @@ class MeetingMemberGroup(ValidationMixin, QGroupBox):
         self.listView.setUniformItemSizes(True)
 
         # Add visible borders and styling
-        self.listView.setStyleSheet(
-            """
-            QListView {
-                outline: none;
-                background-color: white;
-            }
-            QListView::item {
-                padding: 8px;
-                padding-left: 12px;
-                border-bottom: 1px solid #e2e8f0;
-                min-height: 28px;
-            }
-            QListView::item {
-                background-color: white;
-            }
-            QListView::item:alternate {
-                background-color: #f9fafb;
-            }
-            QListView::item:hover {
-                background-color: #f3f4f6;
-            }
-            QListView::indicator {
-                width: 22px;
-                height: 22px;
-                border: 2px solid #64748b;
-                border-radius: 3px;
-                background-color: white;
-                margin-right: 8px;
-            }
-            QListView::indicator:hover {
-                border: 2px solid #10b981;
-                background-color: white;
-            }
-            QListView::indicator:checked {
-                background-color: white;
-                border: 2px solid #10b981;
-            }
-            QListView::indicator:checked:hover {
-                background-color: white;
-                border: 2px solid #059669;
-            }
-        """
-        )
+        self.listView.setStyleSheet(MEMBER_LIST_VIEW_STYLESHEET)
 
         # Set reasonable height for up to 7 team members
         self.listView.setMinimumHeight(80)
@@ -238,9 +248,9 @@ class MeetingMemberGroup(ValidationMixin, QGroupBox):
         self.error_label = QLabel("", self)
         self.error_label.setStyleSheet("color: red; font-size: 12px;")
         self.error_label.setVisible(False)
-        layout.addWidget(self.error_label)
 
         layout.addWidget(self.listView, 0)
+        layout.addWidget(self.error_label)
         layout.addWidget(self.handle_member_frame)
 
     @property
@@ -279,7 +289,8 @@ class MeetingMemberGroup(ValidationMixin, QGroupBox):
         self.handle_member_frame.edit_member_btn.setEnabled(len(self.selected_members_id) == 1)
         self.handle_member_frame.remove_member_btn.setEnabled(len(self.selected_members_id) == 1)
         self.selection_changed.emit()
-        self.clear_validation_state()
+        if self._validation_requested:
+            self.display_validation_result(self.is_valid)
 
     def get_meeting_members(self) -> dict:
         return [tm.model_dump() for tm in get_team_members()]
@@ -287,6 +298,7 @@ class MeetingMemberGroup(ValidationMixin, QGroupBox):
     def clear(self) -> None:
         self.populate_meeting_members()
         self.clear_selection()
+        self.clear_validation_state()
 
     @property
     def is_valid(self) -> bool:
@@ -304,22 +316,24 @@ class MeetingMemberGroup(ValidationMixin, QGroupBox):
         self.listView.style().unpolish(self.listView)
         self.listView.style().polish(self.listView)
 
-        style = "" if validation_result else "border: 1px solid red;"
-        self.listView.setStyleSheet(style)
-
         if validation_result:
             self.error_label.setVisible(False)
+            self.error_label.clear()
         else:
             self.error_label.setVisible(True)
             self.error_label.setText(self.error_message or "")
 
     def validate(self) -> bool:
+        self._validation_requested = True
         valid = self.is_valid
         self.display_validation_result(valid)
         return valid
 
     def clear_validation_state(self):
+        self._validation_requested = False
         self.listView.setProperty("validationState", "")
+        self.error_label.clear()
+        self.error_label.setVisible(False)
         self.listView.style().unpolish(self.listView)
         self.listView.style().polish(self.listView)
 
@@ -329,7 +343,7 @@ class MeetingTabContainer(ValidationMixin, QWidget):
         super().__init__(parent)
         self.application_container = parent
         layout = QVBoxLayout(self)
-        layout.setAlignment(Qt.AlignTop)
+        layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         layout.setSpacing(8)
 
         self.meeting_datetime_frame = MeetingDatetimeFrame(self)
@@ -406,6 +420,7 @@ class MeetingTabContainer(ValidationMixin, QWidget):
 
     def clear(self):
         self.meeting_leader.remove_selection()
+        self.meeting_leader.combobox.clear()
         self.meeting_date.date_input.setDate(QDate.currentDate())
         self.meeting_time.clear()
         self.meeting_member_group.clear()

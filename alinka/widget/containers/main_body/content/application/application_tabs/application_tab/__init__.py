@@ -80,7 +80,6 @@ class ApplicationTabContainer(ValidationMixin, QWidget):
         self.application_reason_2.setVisible(False)
 
         self.application_period.combobox.clear()
-
         for reason, reason_description in self.get_list_of_primary_reasons(application_subject).items():
             self.application_reason.addItem(reason_description, reason)
 
@@ -171,7 +170,7 @@ class ApplicationTabContainer(ValidationMixin, QWidget):
         return self._activity_form.combobox.currentData()
 
     def clear(self):
-        self.application_date.date_input.clear()
+        self.application_date.date_input.setDate(QDate.currentDate())
         self.application_subject.remove_selection()
         self.application_reason.remove_selection()
         self.application_reason_2.remove_selection()
