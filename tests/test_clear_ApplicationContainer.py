@@ -1,12 +1,16 @@
 import os
+from types import SimpleNamespace
 from typing import Generator
 from unittest.mock import MagicMock, patch
 
 import pytest
-from PySide6.QtCore import QDate, Qt
+from PySide6.QtCore import QDate, Qt, QTime, QTimer
 from PySide6.QtGui import QStandardItem
+from PySide6.QtTest import QTest
 
-from alinka.constants.common import SchoolTypes
+from alinka.db.queries import create_decision_in_db, get_decision_data_by_id
+from alinka.docx.utils import convert_raw_documents_data
+from alinka.widget.components import ConfirmationModal
 from alinka.widget.containers.main_body.content.application import ApplicationContainer
 from alinka.widget.containers.main_body.content.application.application_tabs.applicants_tab import (
     ApplicantsTabContainer,
@@ -26,15 +30,16 @@ from alinka.widget.containers.main_body.content.application.application_tabs.chi
 from alinka.widget.containers.main_body.content.application.application_tabs.child_tab.general_data_group import (
     GeneralDataGroupContainer,
 )
-from alinka.widget.containers.main_body.content.application.application_tabs.child_tab.school_data_group import (
-    SchoolDataGroupContainer,
-)
 from alinka.widget.containers.main_body.content.application.application_tabs.meeting_tab import (
     MeetingTabContainer,
 )
+from alinka.widget.containers.main_body.footer.application import (
+    ApplicationFooterContainer,
+)
+from tests.fixtures import decision_data
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
-from PySide6.QtWidgets import QApplication  # noqa: E402
+from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -51,7 +56,6 @@ def applicant_data_group(qapp: QApplication) -> ApplicantDataGroup:
         title="Wnioskodawca",
         parent=None,
         checkbox_description="Adres taki sam jak pierwszego rodzica",
-        initial_height=300,
     )
 
 
@@ -71,11 +75,6 @@ def child_data_group_container(qapp: QApplication) -> ChildDataGroupContainer:
 
 
 @pytest.fixture
-def school_data_group_container(qapp: QApplication) -> SchoolDataGroupContainer:
-    return SchoolDataGroupContainer(parent=None)
-
-
-@pytest.fixture
 def child_data_tab_container(qapp: QApplication) -> ChildDataTabContainer:
     return ChildDataTabContainer(parent=None)
 
@@ -92,7 +91,9 @@ def meeting_tab_container(qapp: QApplication) -> MeetingTabContainer:
 
 @pytest.fixture
 def application_container(qapp: QApplication) -> ApplicationContainer:
-    application_container = ApplicationContainer(parent=None)
+    content = SimpleNamespace(main_body_container=SimpleNamespace(header_container=MagicMock()))
+    application_container = ApplicationContainer(parent=None, content_container=content)
+    content.application_container = application_container
     application_container.id = 1
     return application_container
 
@@ -102,19 +103,19 @@ def test_clear_applicant_data_group(applicant_data_group: ApplicantDataGroup) ->
     applicant_data_group.full_name.text = "Jan Kowalski"
     applicant_data_group.full_name_gen.text = "Jana Kowalskiego"
     applicant_data_group.address_checkbox.checkbox.setChecked(True)
-    applicant_data_group.address.text = "ul. Przykładowa 1"
-    applicant_data_group.town.text = "Warszawa"
-    applicant_data_group.postal_code.text = "00-001"
-    applicant_data_group.post.text = "Warszawa"
+    applicant_data_group.address_frame.address.text = "ul. Przykładowa 1"
+    applicant_data_group.address_frame.town.text = "Warszawa"
+    applicant_data_group.address_frame.postal_code.text = "00-001"
+    applicant_data_group.address_frame.post.text = "Warszawa"
 
     # Sanity check
     assert applicant_data_group.full_name.text == "Jan Kowalski"
     assert applicant_data_group.full_name_gen.text == "Jana Kowalskiego"
     assert applicant_data_group.address_checkbox.checkbox.isChecked()
-    assert applicant_data_group.address.text == "ul. Przykładowa 1"
-    assert applicant_data_group.town.text == "Warszawa"
-    assert applicant_data_group.postal_code.text == "00-001"
-    assert applicant_data_group.post.text == "Warszawa"
+    assert applicant_data_group.address_frame.address.text == "ul. Przykładowa 1"
+    assert applicant_data_group.address_frame.town.text == "Warszawa"
+    assert applicant_data_group.address_frame.postal_code.text == "00-001"
+    assert applicant_data_group.address_frame.post.text == "Warszawa"
 
     # Call the method
     applicant_data_group.clear()
@@ -123,10 +124,10 @@ def test_clear_applicant_data_group(applicant_data_group: ApplicantDataGroup) ->
     assert applicant_data_group.full_name.text == ""
     assert applicant_data_group.full_name_gen.text == ""
     assert not applicant_data_group.address_checkbox.checkbox.isChecked()
-    assert applicant_data_group.address.text == ""
-    assert applicant_data_group.town.text == ""
-    assert applicant_data_group.postal_code.text == ""
-    assert applicant_data_group.post.text == ""
+    assert applicant_data_group.address_frame.address.text == ""
+    assert applicant_data_group.address_frame.town.text == ""
+    assert applicant_data_group.address_frame.postal_code.text == ""
+    assert applicant_data_group.address_frame.post.text == ""
 
 
 @patch.object(ApplicantDataGroup, "clear")
@@ -181,18 +182,19 @@ def test_clear_application_tab_container(application_tab_container: ApplicationT
 
     # All fields reset
     assert application_tab_container.application_date.date_input.date() == QDate.currentDate()
-    # subject repopulated via populate_application_subject
-    assert application_tab_container.application_subject.combobox.count() > 0
-    # reason repopulated via populate_application_reason
-    assert application_tab_container.application_reason.combobox.count() >= 0
+    subject = application_tab_container.application_subject.combobox
+    assert subject.count() > 0
+    assert subject.isEnabled()
+    assert subject.currentData() is None
+    assert application_tab_container.application_reason.combobox.findData("test_reason") == -1
     # reason_2 cleared/disabled/collapsed
     assert application_tab_container.application_reason_2.combobox.count() == 0
     assert not application_tab_container.application_reason_2.combobox.isEnabled()
-    assert application_tab_container.application_reason_2.height() == 0
+    assert application_tab_container.application_reason_2.isHidden()
     # activity_form cleared/disabled/collapsed
     assert application_tab_container._activity_form.combobox.count() == 0
     assert not application_tab_container._activity_form.combobox.isEnabled()
-    assert application_tab_container._activity_form.height() == 0
+    assert application_tab_container._activity_form.isHidden()
     # period cleared/empty
     assert application_tab_container.application_period.combobox.count() == 0
     assert application_tab_container.application_period.combobox.currentText() == ""
@@ -234,39 +236,6 @@ def test_clear_child_data_group_container(child_data_group_container: ChildDataG
     assert child_data_group_container.post.text == ""
 
 
-def test_clear_school_data_group_container(school_data_group_container: SchoolDataGroupContainer) -> None:
-    # Set initial values
-    school_data_group_container.school_type.combobox.setCurrentIndex(
-        school_data_group_container.school_type.combobox.count() - 1
-    )
-    school_data_group_container.school.combobox.addItem("TestSchool", "school1")
-    school_data_group_container.school.combobox.setCurrentIndex(school_data_group_container.school.combobox.count() - 1)
-    school_data_group_container.student_checkbox.checkbox.setChecked(True)
-    school_data_group_container.school_klass.text = "3a"
-    school_data_group_container.school_profession.text = "Technik informatyk"
-
-    # Sanity check
-    assert school_data_group_container.school_type.combobox.count() > 0
-    assert school_data_group_container.school_type.combobox.currentText() != ""
-    assert school_data_group_container.school.combobox.count() > 0
-    assert school_data_group_container.school.combobox.currentText() != ""
-    assert school_data_group_container.student_checkbox.checkbox.isChecked()
-    assert school_data_group_container.school_klass.text == "3a"
-    assert school_data_group_container.school_profession.text == "Technik informatyk"
-
-    # Call the method
-    school_data_group_container.clear()
-
-    # All fields and selections should be cleared/reset
-    # school_type and school repopulated/reset
-    assert school_data_group_container.school_type.combobox.count() == len(SchoolTypes.values())
-    assert school_data_group_container.school_type.combobox.currentText() in ("", None)
-    assert school_data_group_container.school.combobox.count() == 0
-    assert school_data_group_container.school_klass.text == ""
-    assert school_data_group_container.school_profession.text == ""
-    assert not school_data_group_container.student_checkbox.checkbox.isChecked()
-
-
 def test_clear_general_data_group_container(general_data_group_container: GeneralDataGroupContainer) -> None:
     # Set initial values
     general_data_group_container.decision_no.text = "123"
@@ -286,15 +255,12 @@ def test_clear_general_data_group_container(general_data_group_container: Genera
 
 @patch.object(GeneralDataGroupContainer, "clear")
 @patch.object(ChildDataGroupContainer, "clear")
-@patch.object(SchoolDataGroupContainer, "clear")
 def test_clear_child_data_tab_container(
-    mocked_school_clear: MagicMock,
     mocked_child_data_clear: MagicMock,
     mocked_general_clear: MagicMock,
     child_data_tab_container: ChildDataTabContainer,
 ) -> None:
     child_data_tab_container.clear()
-    mocked_school_clear.assert_called_once()
     mocked_child_data_clear.assert_called_once()
     mocked_general_clear.assert_called_once()
 
@@ -305,7 +271,8 @@ def test_clear_meeting_tab_container(meeting_tab_container: MeetingTabContainer)
     item1.setData(1)
     item1.setCheckable(True)
     item1.setCheckState(Qt.CheckState.Checked)
-    meeting_tab_container.model.appendRow(item1)
+    model = meeting_tab_container.meeting_member_group.model
+    model.appendRow(item1)
     meeting_tab_container.meeting_leader.combobox.addItem("Leader 1", "leader1")
     meeting_tab_container.meeting_leader.combobox.setCurrentIndex(0)
     custom_date = QDate(2020, 2, 2)
@@ -313,23 +280,24 @@ def test_clear_meeting_tab_container(meeting_tab_container: MeetingTabContainer)
     meeting_tab_container.meeting_time.text = "14:00"
 
     # Sanity check
-    assert meeting_tab_container.model.rowCount() > 0
+    assert model.rowCount() > 0
     assert meeting_tab_container.meeting_leader.combobox.count() > 0
     assert meeting_tab_container.meeting_leader.combobox.currentText() == "Leader 1"
     assert meeting_tab_container.meeting_date.date_input.date() == custom_date
     assert meeting_tab_container.meeting_time.text == "14:00"
 
     # Call the method
+    before_reset = QTime.currentTime().toString("HH:mm")
     meeting_tab_container.clear()
+    after_reset = QTime.currentTime().toString("HH:mm")
 
-    # Check model has been repopulated (populate_meeting_members may add 0 or more rows)
-    assert meeting_tab_container.model.rowCount() >= 0
+    assert meeting_tab_container.meeting_member_group.selected_members_id == []
     # meeting_leader combobox cleared
     assert meeting_tab_container.meeting_leader.combobox.count() == 0
     # date set to today
     assert meeting_tab_container.meeting_date.date_input.date() == QDate.currentDate()
     # time field cleared
-    assert meeting_tab_container.meeting_time.text == ""
+    assert meeting_tab_container.meeting_time.text in (before_reset, after_reset)
 
 
 @patch.object(ChildDataTabContainer, "clear")
@@ -349,3 +317,80 @@ def test_clear_application_container(
     mocked_application_tab_container.assert_called_once()
     mocked_applicants_tab_container.assert_called_once()
     mocked_child_data_tab_container.assert_called_once()
+
+
+@pytest.mark.parametrize("confirm", [False, True])
+def test_reset_button_preserves_or_clears_form(application_container, confirm):
+    form = application_container
+    name = form.child_tab_container.child_data_group.child_name_nom
+    subject = form.application_tab_container.application_subject.combobox
+    assert subject.isEnabled()
+    options = [subject.itemData(i) for i in range(subject.count())]
+    name.text = "Jan Testowy"
+    subject.setCurrentIndex(0)
+    with patch.object(form.child_tab_container, "validate", return_value=True):
+        form.setCurrentWidget(form.application_tab_container)
+    form.mark_invalid_tabs([form.currentIndex()])
+
+    parent = QWidget()
+    parent.main_body_container = SimpleNamespace(content_container=form.content_container)
+    footer = ApplicationFooterContainer(parent)
+    with (
+        patch.object(form.application_tab_container, "validate") as validate,
+        patch("alinka.widget.containers.main_body.footer.application.ConfirmationModal.confirm", return_value=confirm),
+    ):
+        footer.clear_application_btn.click()
+        validate.assert_not_called()
+
+    assert [subject.itemData(i) for i in range(subject.count())] == options
+    assert subject.isEnabled()
+    if confirm:
+        assert name.text == ""
+        assert subject.currentData() is None
+        assert form.currentWidget() is form.child_tab_container
+        assert form.previous_tab_index == 0
+        assert form._invalid_tabs == set()
+    else:
+        assert name.text == "Jan Testowy"
+        assert subject.currentIndex() == 0
+        assert form.currentWidget() is form.application_tab_container
+
+
+@pytest.mark.parametrize("confirm", [False, True])
+def test_exit_button_redirects_only_after_confirmation(application_container, confirm):
+    parent = QWidget()
+    parent.main_body_container = SimpleNamespace(content_container=application_container.content_container)
+    footer = ApplicationFooterContainer(parent)
+    with (
+        patch.object(footer, "redirect_to_browser") as redirect,
+        patch("alinka.widget.containers.main_body.footer.application.ConfirmationModal.confirm", return_value=confirm),
+    ):
+        footer.cancel_btn.click()
+    assert redirect.call_count == int(confirm)
+
+
+@pytest.mark.parametrize("key", [Qt.Key.Key_Escape, Qt.Key.Key_Return])
+def test_confirmation_keyboard_defaults_to_staying_in_form(qapp, key):
+    dialog = ConfirmationModal(
+        None,
+        "Wyczyścić formularz?",
+        "Utracisz niezapisane dane.",
+        yes_text="Wyczyść formularz",
+        no_text="Zostań w formularzu",
+    )
+    QTimer.singleShot(0, lambda: QTest.keyClick(dialog, key))
+    assert not dialog.confirm()
+
+
+def test_reset_preserves_saved_decision(application_container):
+    saved = create_decision_in_db({**decision_data, "id": None})
+    form = application_container
+    with patch.object(form.meeting_tab_container, "populate_data"):
+        form.populate_application_form(convert_raw_documents_data(saved))
+    name = form.child_tab_container.child_data_group.child_name_nom
+    assert name.text == saved.child_full_name
+
+    form.reset_form()
+
+    assert name.text == ""
+    assert get_decision_data_by_id(saved.id) == saved
