@@ -1,5 +1,6 @@
 import logging
 
+from PySide6.QtCore import QSignalBlocker
 from PySide6.QtWidgets import (
     QAbstractButton,
     QAbstractItemView,
@@ -226,15 +227,20 @@ class ApplicationContainer(ValidationMixin, QTabWidget):
                 model.rowsRemoved.connect(refresh)
                 connected_models.add(id(model))
 
+    def reset_form(self) -> None:
+        self.clear()
+        with QSignalBlocker(self):
+            self.setCurrentWidget(self.child_tab_container)
+        self.previous_tab_index = self.currentIndex()
+        self.update_breadcrumb(self.previous_tab_index)
+        self.clear_validation_state()
+
     def finish_application_flow(self) -> None:
         """
         When application flow is finished (either by generating documents or cancelling)
         we should prepare the form for a new application.
         """
-        # Reset form state and visual markers
-        self.clear()
-        self.setCurrentWidget(self.child_tab_container)
-        self.clear_validation_state()
+        self.reset_form()
 
         # Move focus away from any previously focused sidebar/button widget.
         # This prevents leftover "focused" visuals on the sidebar buttons

@@ -28,7 +28,8 @@ class ApplicationTabContainer(ValidationMixin, QWidget):
         self.application_date.date_input.setDate(QDate.currentDate())
         self.application_subject = LabeledComboBoxComponent("Wniosek o", self, required=True)
         self.application_subject.combobox.setPlaceholderText("Wybierz z listy...")
-        self.populate_application_subject()
+        for issue, description in ISSUE_DESCRIPTION_NOMINATIVE_MAPPER.items():
+            self.application_subject.addItem(description, issue)
         self.application_subject.combobox.currentTextChanged.connect(self.change_application_subject)
 
         self.application_reason = LabeledComboBoxComponent("Z uwagi na", self, required=True)
@@ -79,16 +80,6 @@ class ApplicationTabContainer(ValidationMixin, QWidget):
         self.application_reason_2.setVisible(False)
 
         self.application_period.combobox.clear()
-        self.populate_application_reason(application_subject)
-
-    def populate_application_subject(self) -> None:
-        for issue, description in ISSUE_DESCRIPTION_NOMINATIVE_MAPPER.items():
-            self.application_subject.combobox.addItem(description, issue)
-
-    def populate_application_reason(self, application_subject: LabeledComboBoxComponent | None = None) -> None:
-        if not application_subject:
-            application_subject = self.application_subject.combobox.currentData()
-
         for reason, reason_description in self.get_list_of_primary_reasons(application_subject).items():
             self.application_reason.addItem(reason_description, reason)
 
