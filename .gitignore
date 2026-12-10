@@ -19,3 +19,5 @@ help.spec
 *.db
 
 .idea/
+
+rspo_cache.json
