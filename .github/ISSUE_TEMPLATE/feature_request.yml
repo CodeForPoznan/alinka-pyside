@@ -1,0 +1,31 @@
+name: Zaproponuj zmianę
+description: Nowa funkcjonalność lub rozszerzenie istniejącej
+labels: ["feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Co chcesz móc zrobić i co dziś Ci to utrudnia?
+      placeholder: "Jako [typ użytkownika] chcę [zrobić X], żeby [osiągnąć Y]."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proponowane rozwiązanie
+      description: Jeśli masz pomysł, opisz go lub dołącz przykład albo mockup.
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Kryteria akceptacji
+      description: Skąd wiemy że zadanie jest skończone?
+      placeholder: |
+        - [ ] Użytkownik może...
+        - [ ] Dane są zapisywane gdy...
+        - [ ] Edge case X jest obsłużony
+    validations:
+      required: false

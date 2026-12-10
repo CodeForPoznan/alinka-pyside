@@ -1,0 +1,32 @@
+name: Zaktualizuj wzór dokumentu MEN
+description: Dostosowanie dokumentu generowanego w Alince do oficjalnego wzoru MEN
+title: "Aktualizacja wzoru MEN: [nazwa dokumentu]"
+labels: ["discovery", "templates"]
+body:
+  - type: input
+    id: document
+    attributes:
+      label: Nazwa dokumentu
+      placeholder: Np. orzeczenie o potrzebie zajęć rewalidacyjno-wychowawczych
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: Oficjalny wzór MEN
+      description: Wklej link do wzoru lub dołącz plik z oficjalnym wzorem. Wskaż numer załącznika do rozporządzenia.
+    validations:
+      required: true
+
+  - type: textarea
+    id: changes
+    attributes:
+      label: Zauważone różnice
+      description: Jeśli już widzisz różnice, opisz zmiany w treści lub układzie dokumentu.
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: Po aktualizacji porównamy wygenerowany DOCX z oficjalnym wzorem pod względem treści i układu.

@@ -1,0 +1,50 @@
+name: Zgłoś błąd
+description: Coś nie działa jak powinno — regresja lub błędne zachowanie
+labels: ["bug"]
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Kroki reprodukcji
+      description: Opisz, jak doszło do błędu. Jeśli nie udało się go powtórzyć, napisz o tym.
+      placeholder: |
+        1. Otwórz aplikację
+        2. Przejdź do...
+        3. Kliknij...
+        4. Widzisz błąd
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Oczekiwane zachowanie
+      description: Co powinno się stać?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Aktualne zachowanie
+      description: Co się faktycznie dzieje? Jeśli jest komunikat błędu — wklej go tutaj.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Środowisko
+      placeholder: |
+        - OS: Windows 11 / Ubuntu 22.04 / macOS 14
+        - Wersja Alinki: x.x.x
+    validations:
+      required: false
+
+  - type: textarea
+    id: extras
+    attributes:
+      label: Zrzuty ekranu / logi
+      description: Przed dodaniem zrzutu, nagrania lub logu usuń z niego dane osobowe, zwłaszcza dane dzieci i rodzin.
+    validations:
+      required: false

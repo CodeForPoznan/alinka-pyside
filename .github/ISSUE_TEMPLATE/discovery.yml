@@ -1,0 +1,43 @@
+name: Zbadaj temat
+description: Nie wiemy jeszcze jak to zrobić — issue wymaga zbadania przed implementacją
+labels: ["discovery"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Co trzeba ustalić?
+      placeholder: "Jak powinniśmy obsłużyć X? / Czy Y jest możliwe w naszym stacku? / Którą z opcji A/B/C wybrać i dlaczego?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Do jakiej decyzji jest to potrzebne?
+      description: Napisz, co zespół będzie mógł zdecydować po uzyskaniu odpowiedzi.
+    validations:
+      required: true
+
+  - type: textarea
+    id: options
+    attributes:
+      label: Znane opcje / podejścia
+      description: Co już wiemy? Jakie opcje wchodzą w grę?
+    validations:
+      required: false
+
+  - type: textarea
+    id: resources
+    attributes:
+      label: Zasoby / linki
+      description: Dokumentacja, podobne projekty, wcześniejsze dyskusje, PR-y.
+    validations:
+      required: false
+
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Oczekiwany rezultat analizy
+      placeholder: Np. porównanie opcji, rekomendacja albo krótka próba techniczna.
+    validations:
+      required: false
