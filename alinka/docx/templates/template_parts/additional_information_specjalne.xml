@@ -1,0 +1,75 @@
+{# Sekcja "Dodatkowe informacje" i uzasadnienie nowego orzeczenia dla orzeczenia o potrzebie kształcenia specjalnego (wzór 2025) #}
+{# Numery przypisów muszą odpowiadać specjalne/word/footnotes.xml #}
+{# (tekst przed przypisem, id przypisu albo none, tekst po przypisie, liczba linii kropkowanych) #}
+{% set additional_items = [
+  ("Dziecko lub uczeń posługuje się wspomagającą lub alternatywną metodą komunikacji (AAC) lub językiem migowym: TAK/NIE", 6, "", 2),
+  ("Wpływ spełniania odpowiednio obowiązku rocznego przygotowania przedszkolnego, obowiązku szkolnego lub obowiązku nauki, na podstawie zezwolenia, o którym mowa w art. 37 ust. 1 ustawy z dnia 14 grudnia 2016 r. – Prawo oświatowe, na prawidłowy rozwój psychospołeczny dziecka lub ucznia", 7, ":", 2),
+  ("Inne:", none, "", 3),
+] %}
+
+<w:p>
+  <w:pPr>
+    <w:pStyle w:val="Section"/>
+    <w:spacing w:after="200"/>
+  </w:pPr>
+  <w:r>
+    <w:t>Dodatkowe informacje</w:t>
+  </w:r>
+</w:p>
+{% for text, footnote_id, text_after, lines in additional_items %}
+<w:p>
+  <w:pPr>
+    <w:pStyle w:val="AdditionalInfoItem"/>
+  </w:pPr>
+  <w:r>
+    <w:t xml:space="preserve">{{ text }}</w:t>
+  </w:r>
+  {% if footnote_id is not none %}
+  <w:r>
+    <w:rPr>
+      <w:rStyle w:val="Odwoanieprzypisudolnego"/>
+    </w:rPr>
+    <w:footnoteReference w:id="{{ footnote_id }}"/>
+  </w:r>
+  <w:r>
+    <w:rPr>
+      <w:rStyle w:val="Odwoanieprzypisudolnego"/>
+    </w:rPr>
+    <w:t>)</w:t>
+  </w:r>
+  {% endif %}
+  {% if text_after %}
+  <w:r>
+    <w:t xml:space="preserve">{{ text_after }}</w:t>
+  </w:r>
+  {% endif %}
+</w:p>
+{% with lines=lines, indent=785 %}{% include "template_parts/dotted_lines.xml" %}{% endwith %}
+{% endfor %}
+
+<w:p>
+  <w:pPr>
+    <w:pStyle w:val="newdocumentreason"/>
+    <w:spacing w:before="200" w:after="120"/>
+    <w:ind w:right="516"/>
+  </w:pPr>
+  <w:r>
+    <w:t>W przypadku wydania nowego orzeczenia o potrzebie kształcenia specjalnego należy wskazać okoliczności, które zespół orzekający uznał za istotne dla rozstrzygnięcia, oraz wyjaśnić powody, na podstawie których stwierdzono potrzebę wydania nowego orzeczenia</w:t>
+  </w:r>
+  <w:r>
+    <w:rPr>
+      <w:rStyle w:val="Odwoanieprzypisudolnego"/>
+    </w:rPr>
+    <w:footnoteReference w:id="8"/>
+  </w:r>
+  <w:r>
+    <w:rPr>
+      <w:rStyle w:val="Odwoanieprzypisudolnego"/>
+    </w:rPr>
+    <w:t>)</w:t>
+  </w:r>
+  <w:r>
+    <w:t>:</w:t>
+  </w:r>
+</w:p>
+{% with lines=5, indent=0 %}{% include "template_parts/dotted_lines.xml" %}{% endwith %}

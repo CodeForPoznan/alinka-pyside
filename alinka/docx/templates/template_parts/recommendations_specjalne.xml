@@ -1,0 +1,52 @@
+{# Cała sekcja "Zalecenia" dla orzeczenia o potrzebie kształcenia specjalnego (wzór 2025) #}
+{% set considerations = [
+  "realizację wymagań edukacyjnych wynikających z programów wychowania przedszkolnego lub programów nauczania, w tym zapewnienie niezbędnego w procesie kształcenia sprzętu specjalistycznego i środków dydaktycznych;",
+  "rozwijanie mocnych stron i uzdolnień dziecka lub ucznia;",
+  "poprawę funkcjonowania dziecka lub ucznia i wzmacnianie jego uczestnictwa w życiu przedszkola, innej formy wychowania przedszkolnego, szkoły lub ośrodka, o którym mowa w art. 2 pkt 7 ustawy z dnia 14 grudnia 2016 r. – Prawo oświatowe",
+] %}
+{# (tekst, poziom, liczba linii kropkowanych) #}
+{% set support_items = [
+  ("działań podczas bieżącej pracy z dzieckiem lub uczniem, w tym organizowanej we współpracy z rodzicami:", 0, 3),
+  ("zintegrowanych działań nauczycieli i specjalistów:", 0, 3),
+  ("pomocy psychologiczno-pedagogicznej, ze wskazaniem zalecanych form tej pomocy udzielanej dziecku lub uczniowi oraz, w zależności od potrzeb, jego rodzicom, przez przedszkole, inną formę wychowania przedszkolnego, szkołę, ośrodek, placówkę lub poradnię:", 0, 3),
+  ("odpowiednio zajęć socjoterapeutycznych, resocjalizacyjnych lub rewalidacyjnych, ze wskazaniem rodzaju i formy zajęć rewalidacyjnych w przypadku dziecka lub ucznia niepełnosprawnego:", 0, 3),
+  ("jeżeli zachodzi potrzeba:", 0, 0),
+  ("zapewnienia wsparcia dziecka lub ucznia przez nauczyciela posiadającego kwalifikacje z zakresu pedagogiki specjalnej, zatrudnionego w celu współorganizowania kształcenia specjalnego, specjalistów lub innych osób (należy określić zakres tego wsparcia):", 1, 4),
+  ("realizacji wybranych zajęć wychowania przedszkolnego lub zajęć edukacyjnych indywidualnie z dzieckiem lub uczniem lub w grupie liczącej do 5 dzieci lub uczniów – w przypadku dziecka lub ucznia napotykającego na trudności w funkcjonowaniu wspólnie z oddziałem przedszkolnym lub szkolnym (należy określić sposób realizacji tych zajęć):", 1, 4),
+  ("współpracy przedszkola, szkoły lub ośrodka, o którym mowa w art. 2 pkt 7 ustawy z dnia 14 grudnia 2016 r. – Prawo oświatowe, do których uczęszcza dziecko lub uczeń, z podmiotami działającymi w środowisku lokalnym na rzecz dziecka i rodziny, w szczególności w zakresie ochrony zdrowia, pomocy społecznej i resocjalizacji nieletnich:", 0, 3),
+  ("przygotowanie środowiska szkoły, ośrodka lub placówki, o których mowa w art. 2 pkt 7 i 8 ustawy z dnia 14 grudnia 2016 r. – Prawo oświatowe, na przyjęcie ucznia po leczeniu lub terapii do społeczności:", 0, 3),
+] %}
+
+{% include "template_parts/recommendations_header_specjalne.xml" %}
+
+{# ---------- I. ---------- #}
+{% with recommendation="Zespół orzekający zaleca warunki i formy wsparcia umożliwiające realizację indywidualnych potrzeb rozwojowych i edukacyjnych oraz możliwości psychofizycznych dziecka lub ucznia, uwzględniające:" %}
+  {% include "template_parts/recommendation_roman.xml" %}
+{% endwith %}
+{% for text in considerations %}
+<w:p>
+  <w:pPr><w:pStyle w:val="RomanSubList"/></w:pPr>
+  <w:r><w:t xml:space="preserve">{{ text }}</w:t></w:r>
+</w:p>
+{% endfor %}
+<w:p>
+  <w:pPr><w:pStyle w:val="RecommendLead"/></w:pPr>
+  <w:r><w:t xml:space="preserve">– w ramach:</w:t></w:r>
+</w:p>
+{% for text, level, lines in support_items %}
+  {% with recommendation=text, level=level, lines=lines %}
+    {% include "template_parts/recommendation_item_specjalne.xml" %}
+  {% endwith %}
+{% endfor %}
+
+{# ---------- II. ---------- #}
+{% with recommendation="Zespół orzekający określa wszystkie możliwe formy kształcenia specjalnego, poczynając od najkorzystniejszej dla dziecka lub ucznia, spośród form wskazanych w § 16 ust. 2 pkt 4 rozporządzenia Ministra Edukacji z dnia … w sprawie orzeczeń i opinii wydawanych przez zespoły orzekające działające w publicznych poradniach psychologiczno-pedagogicznych (Dz. U. poz. …):" %}
+  {% include "template_parts/recommendation_roman.xml" %}
+{% endwith %}
+{% with lines=4, indent=1409 %}{% include "template_parts/dotted_lines.xml" %}{% endwith %}
+
+{# ---------- III. ---------- #}
+{% with recommendation="Zespół orzekający określa zalecane sposoby oceny efektów działań podjętych przez przedszkole, inną formę wychowania przedszkolnego, szkołę lub ośrodek, o którym mowa w art. 2 pkt 7 ustawy z dnia 14 grudnia 2016 r. – Prawo oświatowe, w celu realizacji zaleceń, o których mowa w części I i II:" %}
+  {% include "template_parts/recommendation_roman.xml" %}
+{% endwith %}
+{% with lines=4, indent=1409 %}{% include "template_parts/dotted_lines.xml" %}{% endwith %}

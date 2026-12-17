@@ -1,0 +1,15 @@
+{# Parametry: lines (domyślnie 3), indent (twipy; domyślnie z stylu DottedLine = 689) #}
+{% for _ in range(lines|default(3)) %}
+<w:p>
+  <w:pPr>
+    <w:pStyle w:val="DottedLine"/>
+    {% if loop.last %}<w:spacing w:after="160"/>{% endif %}
+    {% if indent is defined %}<w:ind w:left="{{ indent }}" w:hanging="0"/>{% endif %}
+  </w:pPr>
+  {# tekst po tabulatorze jest potrzebny – bez niego LibreOffice nie rysuje wypełnienia kropkami #}
+  <w:r>
+    <w:tab/>
+    <w:t>.</w:t>
+  </w:r>
+</w:p>
+{% endfor %}
