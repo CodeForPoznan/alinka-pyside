@@ -79,7 +79,7 @@ class SupportCenterData(AddressData):
     name_nominative: str = Field(..., examples=["Poradnia Psychologiczno - Pedagogiczna w Poznaniu"])
     name_genitive: str = Field(..., examples=["Poradni Psychologiczno - Pedagogicznej w Poznaniu"])
     institute_name: str = Field(
-        ..., examples=["Zespół Orzekający przy Poradni Psychologiczno-Pedagogicznej w Poznaniu"]
+        ..., examples=["Zespół orzekający przy Poradni Psychologiczno-Pedagogicznej w Poznaniu"]
     )
     kurator: str
 

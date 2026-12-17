@@ -314,7 +314,7 @@ class SupportCenterFactory(SQLAlchemyModelFactory):
 
     @lazy_attribute
     def institute_name(self):
-        return f"Zespół Orzekający przy {self.name_genitive}"
+        return f"Zespół orzekający przy {self.name_genitive}"
 
 
 class TeamMemberFactory(SQLAlchemyModelFactory):

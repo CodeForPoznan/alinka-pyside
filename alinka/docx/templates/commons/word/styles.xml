@@ -1136,4 +1136,83 @@
       <w:lang w:val="pl-PL"/>
     </w:rPr>
   </w:style>
+  <w:style w:type="paragraph" w:customStyle="1" w:styleId="RomanList">
+  <w:name w:val="romanList"/>
+  <w:basedOn w:val="Akapitzlist"/>
+  <w:qFormat/>
+  <w:pPr>
+    <w:numPr>
+      <w:numId w:val="8"/>
+    </w:numPr>
+    <w:spacing w:after="120"/>
+    <w:ind w:left="1409" w:right="516" w:hanging="720"/>
+    <w:jc w:val="both"/>
+  </w:pPr>
+  <w:rPr>
+    <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>
+    <w:sz w:val="24"/>
+    <w:lang w:val="pl-PL"/>
+  </w:rPr>
+</w:style>
+  <!-- 1) 2) 3) pod "I." -->
+  <w:style w:type="paragraph" w:customStyle="1" w:styleId="RomanSubList">
+    <w:name w:val="romanSubList"/>
+    <w:basedOn w:val="RomanList"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:numPr><w:numId w:val="9"/></w:numPr>
+      <w:spacing w:before="0" w:after="60"/>
+      <w:ind w:left="1049" w:right="516" w:hanging="360"/>
+    </w:pPr>
+  </w:style>
+
+  <!-- "– w ramach:" -->
+  <w:style w:type="paragraph" w:customStyle="1" w:styleId="RecommendLead">
+    <w:name w:val="recommendLead"/>
+    <w:basedOn w:val="RomanList"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:numPr><w:numId w:val="0"/></w:numPr>
+      <w:spacing w:before="60" w:after="60"/>
+      <w:ind w:left="689" w:right="516" w:firstLine="0"/>
+    </w:pPr>
+  </w:style>
+
+  <!-- punkty 1)…7) i a) b); poziom ustawiany przez <w:ilvl> w akapicie -->
+  <w:style w:type="paragraph" w:customStyle="1" w:styleId="RecommendItem">
+    <w:name w:val="recommendItem"/>
+    <w:basedOn w:val="RomanList"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:numPr><w:numId w:val="10"/></w:numPr>
+      <w:spacing w:before="120" w:after="0"/>
+      <w:ind w:left="689" w:right="516" w:hanging="405"/>
+    </w:pPr>
+  </w:style>
+
+  <!-- linia kropkowana: tabulator do prawej z wypełnieniem kropkami,
+       więc linia zawsze kończy się równo przy prawym wcięciu i nigdy się nie zawija.
+       hanging="0" jest konieczne: wcięcie wiszące (dziedziczone z Akapitzlist) działa jak niejawny tabulator.
+       8784 = szerokość tekstu (12240 - 2*1440) - prawe wcięcie 516 - 60 zapasu (tab dokładnie na wcięciu LibreOffice ignoruje) -->
+  <w:style w:type="paragraph" w:customStyle="1" w:styleId="DottedLine">
+    <w:name w:val="dottedLine"/>
+    <w:basedOn w:val="RecommendText"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:tabs><w:tab w:val="right" w:leader="dot" w:pos="8784"/></w:tabs>
+      <w:spacing w:before="0" w:after="0" w:line="360" w:lineRule="auto"/>
+      <w:ind w:left="689" w:right="516" w:hanging="0"/>
+    </w:pPr>
+  </w:style>
+  <!-- "Dodatkowe informacje": punkty 1. 2. 3.; numer w pierwszym wierszu, kolejne wiersze od tego samego wcięcia (jak we wzorze) -->
+  <w:style w:type="paragraph" w:customStyle="1" w:styleId="AdditionalInfoItem">
+    <w:name w:val="additionalInfoItem"/>
+    <w:basedOn w:val="RomanList"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:numPr><w:numId w:val="11"/></w:numPr>
+      <w:spacing w:before="120" w:after="0"/>
+      <w:ind w:left="785" w:right="516" w:hanging="0"/>
+    </w:pPr>
+  </w:style>
 </w:styles>

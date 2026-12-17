@@ -1,0 +1,40 @@
+<w:p>
+  <w:pPr>
+    <w:pStyle w:val="Section"/>
+  </w:pPr>
+  <w:r>
+    <w:t>Diagnoza</w:t>
+  </w:r>
+</w:p>
+<w:p>
+  <w:pPr>
+    <w:pStyle w:val="Section-desc"/>
+  </w:pPr>
+  <w:r>
+    <w:t>{{ diagnosis_header }}</w:t>
+  </w:r>
+</w:p>
+<w:p>
+  <w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>
+      <w:lang w:val="pl-PL"/>
+    </w:rPr>
+  </w:pPr>
+  <w:r>
+    <w:rPr>
+      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>
+      <w:lang w:val="pl-PL"/>
+    </w:rPr>
+    <w:t>Tekst diagnozy.</w:t>
+  </w:r>
+</w:p>
+{% with diagnosis_item="przyczyny występujących trudności w uczeniu się lub funkcjonowaniu psychospołecznym dziecka lub ucznia, z uwzględnieniem wpływu występujących w środowisku nauczania i wychowania barier utrudniających jego funkcjonowanie:" %}
+  {% include "template_parts/diagnosis_list_item.xml" %}
+{% endwith %}
+{% with diagnosis_item="mocne strony i uzdolnienia dziecka lub ucznia:" %}
+  {% include "template_parts/diagnosis_list_item.xml" %}
+{% endwith %}
+{% with diagnosis_item="indywidualne potrzeby rozwojowe i edukacyjne oraz możliwości psychofizyczne dziecka lub ucznia wynikające z jego trudności, mocnych stron i uzdolnień:" %}
+  {% include "template_parts/diagnosis_list_item.xml" %}
+{% endwith %}
